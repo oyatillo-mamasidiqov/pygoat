@@ -1,0 +1,27 @@
+name: Supply Chain Security
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Trivy dependency scan
+        uses: aquasecurity/trivy-action@TAG
+        with:
+          scan-type: fs
+          scan-ref: requirements.txt
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: 1
+
+      - name: Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
